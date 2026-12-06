@@ -34,7 +34,9 @@ All of these are InputMap actions, so they can be changed in the editor or in th
 | Character abilities | C V |
 | Weapon 1 / 2 | 1 / 2 |
 | Swap weapons | Mouse wheel |
-| Pause | Esc |
+| Pause | Esc or P |
+
+In a browser, click the game to capture the mouse (that is what makes mouse-look work). Esc leaves pointer lock and pauses. P pauses without depending on that browser shortcut. The page also swallows Space, Tab, and the arrow keys so they do not scroll the host page.
 
 A well-timed block, raised as the hit lands, is a deflect: the attacker staggers and loses posture. Holding block normally soaks the hit and spends stamina. A fully charged shield bash and Rain of Shafts are gold and cannot be blocked; dodge them. Dodge has a short invulnerable window. At 0 stamina a block breaks your guard.
 
@@ -50,6 +52,17 @@ godot --headless --path . -s res://tests/test_runner.gd
 Or `GODOT=/path/to/godot tools/run_tests.sh`.
 
 The suite checks stamina cost and regen delay, dodge i-frames, deflect versus block versus guard break, bow draw multipliers, headshots, projectile drop, ballistic aim, cooldowns, the cancel table, crowd-control diminishing returns, breakaway, heavy hyper-armor, and that the AI actually attacks. Exit code 0 means every check passed.
+
+## Play in a browser
+
+The **Web** export preset writes `build/web/index.html`. Thread support is off and cross-origin isolation headers are not required, so the build can sit on GitHub Pages or itch.io.
+
+```bash
+godot --headless --path . --export-release "Web" build/web/index.html
+python3 -m http.server --directory build/web 8080
+```
+
+Open that URL, click the game, then Enter. `.github/workflows/pages.yml` exports the same preset and deploys `build/web` to GitHub Pages when `main` is pushed. In the repository settings, set Pages to deploy from GitHub Actions.
 
 ## Windows export
 

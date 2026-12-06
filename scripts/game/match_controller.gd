@@ -33,9 +33,13 @@ var sfx := {}
 var voices: Array = []
 var voice_i := 0
 var last_message := ""
+var _web := false
+var _saw_pointer_lock := false
+var _suppress_pause_toggle_frame := -1
 
 func _ready() -> void:
 	_read_args()
+	_web = OS.has_feature("web")
 	data = GameData.load_default()
 	var errors := data.validate()
 	if not errors.is_empty():
@@ -71,6 +75,19 @@ func _ready() -> void:
 		menu.visible = true
 	_present(0.0)
 
+func _process(_delta: float) -> void:
+	if not _web or sim == null:
+		return
+	var locked := Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED
+	if locked:
+		_saw_pointer_lock = true
+		return
+	# Esc makes the browser drop pointer lock, sometimes without a key event.
+	if _saw_pointer_lock and captured and not paused and sim.phase != "menu":
+		_saw_pointer_lock = false
+		_suppress_pause_toggle_frame = Engine.get_process_frames()
+		_open_pause()
+
 func _physics_process(delta: float) -> void:
 	if paused:
 		return
@@ -97,6 +114,10 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("pause"):
 		if sim.phase == "menu":
+			return
+		# The same Esc both exits pointer lock and arrives as a key. Don't immediately unpause.
+		if paused and Engine.get_process_frames() == _suppress_pause_toggle_frame:
+			get_viewport().set_input_as_handled()
 			return
 		_toggle_pause()
 		get_viewport().set_input_as_handled()
@@ -316,15 +337,19 @@ func _resume() -> void:
 		_set_capture(true)
 
 func _toggle_pause() -> void:
-	paused = not paused
 	if paused:
-		_set_capture(false)
-		var headline := "Paused"
-		if sim.phase == "match_end":
-			headline = "You win" if sim.match_winner == 0 else "Rival wins"
-		pause_menu.open_menu(headline)
-	else:
 		_resume()
+	else:
+		_open_pause()
+
+func _open_pause() -> void:
+	_saw_pointer_lock = false
+	paused = true
+	_set_capture(false)
+	var headline := "Paused"
+	if sim.phase == "match_end":
+		headline = "You win" if sim.match_winner == 0 else "Rival wins"
+	pause_menu.open_menu(headline)
 
 func _set_difficulty(id: String) -> void:
 	if not data.ai_profiles.has(id):
@@ -368,6 +393,7 @@ func _build_menu() -> void:
 	add_child(menu)
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.gui_input.connect(_on_menu_background_click)
 	menu.add_child(root)
 	var panel := Panel.new()
 	panel.position = Vector2(390, 160)
@@ -414,11 +440,17 @@ func _build_menu() -> void:
 		panel.add_child(button)
 		x += 136.0
 	var keys := Label.new()
-	keys.text = "Enter starts. Esc pauses and rebinds keys."
+	keys.text = "Enter or the button starts. Click the view to look. P or Esc pauses."
 	keys.position = Vector2(24, 312)
 	keys.size = Vector2(450, 24)
 	keys.add_theme_color_override("font_color", Palette.MUTED)
 	panel.add_child(keys)
+
+func _on_menu_background_click(event: InputEvent) -> void:
+	if menu == null or not menu.visible:
+		return
+	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		_start_match()
 
 func _load_sfx() -> void:
 	for name in ["swing", "hit", "deflect", "block", "bow", "dodge", "hurt", "ui"]:

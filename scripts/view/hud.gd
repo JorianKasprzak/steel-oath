@@ -51,7 +51,7 @@ func build() -> void:
 	hint_label.position = Vector2(340, 78)
 	hint_label.size = Vector2(600, 22)
 	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint_label.text = "LMB attack   RMB block/aim   Space dodge   QER / CV abilities   1 2 swap"
+	hint_label.text = "Click to look   LMB attack   RMB block/aim   Shift/Space dodge   P or Esc pause"
 
 func show_message(text: String, seconds: float = 1.4) -> void:
 	message_label.text = text

@@ -27,14 +27,20 @@ static func _load_dir(into: Dictionary, dirpath: String) -> void:
 	if dir == null:
 		push_error("Missing data directory %s" % dirpath)
 		return
+	# Exported projects list imported resources as name.tres.remap.
 	for name in dir.get_files():
-		if not name.ends_with(".tres"):
+		if name.ends_with(".import") or name.ends_with(".uid"):
 			continue
-		var res = load("%s/%s" % [dirpath, name])
-		if res == null:
-			push_error("Failed to load %s/%s" % [dirpath, name])
+		var load_path := "%s/%s" % [dirpath, name]
+		if name.ends_with(".remap"):
+			load_path = load_path.trim_suffix(".remap")
+		elif not (name.ends_with(".tres") or name.ends_with(".res")):
 			continue
-		into[res.id] = res
+		var res = load(load_path)
+		if res == null or res.get("id") == null:
+			push_error("Failed to load %s" % load_path)
+			continue
+		into[res.get("id")] = res
 
 func weapon(id: String) -> WeaponData:
 	return weapons[id]
