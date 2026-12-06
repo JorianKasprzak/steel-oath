@@ -1,104 +1,173 @@
 extends Node3D
 
+## Courtyard built from KayKit dungeon pieces. Collision stays on the same
+## wall line and pillar radius the camera already used, so the sim is unchanged.
+
+const DUNGEON := "res://assets/models/dungeon/%s.glb"
+
+var _cache: Dictionary = {}
+
 func build(data: GameData) -> void:
 	for child in get_children():
 		child.free()
-	var arena := data.arena
-	_body(BoxMesh.new(), Vector3(24, 0.5, 24), Vector3(0, -0.25, 0), Palette.FLOOR, true)
+	_ground_disc()
+	_floor()
+	_walls()
+	_pillars(data)
+	_dressing()
 	_ring()
-	var wall_h := 1.35
-	var wall_y := wall_h * 0.5
-	_body(BoxMesh.new(), Vector3(24, wall_h, 0.5), Vector3(0, wall_y, -11.2), Palette.WALL, true)
-	_body(BoxMesh.new(), Vector3(24, wall_h, 0.5), Vector3(0, wall_y, 11.2), Palette.WALL, true)
-	_body(BoxMesh.new(), Vector3(0.5, wall_h, 24), Vector3(-11.2, wall_y, 0), Palette.WALL, true)
-	_body(BoxMesh.new(), Vector3(0.5, wall_h, 24), Vector3(11.2, wall_y, 0), Palette.WALL, true)
-	for i in arena.pillar_points.size():
-		var p: Vector2 = arena.pillar_points[i]
-		var mesh := CylinderMesh.new()
-		mesh.top_radius = arena.pillar_radius
-		mesh.bottom_radius = arena.pillar_radius + 0.06
-		mesh.height = 2.8
-		_body(mesh, Vector3.ONE, Vector3(p.x, 1.4, p.y), Palette.STONE, true)
-		var cap := CylinderMesh.new()
-		cap.top_radius = arena.pillar_radius + 0.12
-		cap.bottom_radius = arena.pillar_radius + 0.12
-		cap.height = 0.18
-		_body(cap, Vector3.ONE, Vector3(p.x, 2.85, p.y), Palette.GOLD, false)
-	_pad(arena.spawn_a, Palette.PLAYER)
-	_pad(arena.spawn_b, Palette.ENEMY)
-	for corner in [Vector3(9.2, 0, 9.2), Vector3(-9.2, 0, 9.2), Vector3(9.2, 0, -9.2), Vector3(-9.2, 0, -9.2)]:
-		_brazier(corner)
+	_pad(data.arena.spawn_a, Palette.PLAYER)
+	_pad(data.arena.spawn_b, Palette.ENEMY)
+	_collision_shell(data)
 
-func _ring() -> void:
-	var mesh := TorusMesh.new()
-	mesh.inner_radius = 6.15
-	mesh.outer_radius = 6.55
+func _scene(name: String) -> PackedScene:
+	if _cache.has(name):
+		return _cache[name]
+	var path := DUNGEON % name
+	var packed: PackedScene = null
+	if ResourceLoader.exists(path):
+		packed = load(path)
+	_cache[name] = packed
+	return packed
+
+func _place(name: String, at: Vector3, yaw: float = 0.0, scale: float = 1.0) -> Node3D:
+	var packed := _scene(name)
+	if packed == null:
+		return null
+	var node := packed.instantiate() as Node3D
+	node.position = at
+	node.rotation.y = yaw
+	node.scale = Vector3.ONE * scale
+	add_child(node)
+	return node
+
+func _ground_disc() -> void:
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(48, 0.2, 48)
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Palette.GOLD
-	mat.emission_enabled = true
-	mat.emission = Palette.GOLD * 0.25
+	mat.albedo_color = Color(0.22, 0.2, 0.17)
+	mat.roughness = 1.0
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
 	node.material_override = mat
-	node.position = Vector3(0, 0.03, 0)
+	node.position = Vector3(0, -0.18, 0)
+	add_child(node)
+
+func _floor() -> void:
+	# 4 m tiles. Centers from -14 to 14 cover the courtyard and a margin past the walls.
+	for ix in range(-4, 4):
+		for iz in range(-4, 4):
+			var outer := absi(ix) >= 3 or absi(iz) >= 3
+			var rocks := outer and (ix + iz) % 2 == 0
+			var name := "floor_tile_large_rocks" if rocks else "floor_tile_large"
+			_place(name, Vector3(ix * 4 + 2, -0.05, iz * 4 + 2))
+
+func _walls() -> void:
+	var along := [-10.0, -6.0, -2.0, 2.0, 6.0, 10.0]
+	for i in along.size():
+		var x: float = along[i]
+		var north := "wall_cracked" if i == 2 else "wall"
+		var south := "wall_broken" if i == 4 else "wall"
+		_place(north, Vector3(x, 0.0, -11.6))
+		_place(south, Vector3(x, 0.0, 11.6), PI)
+		var east := "wall_pillar" if i == 1 or i == 4 else "wall"
+		var west := "wall_cracked" if i == 3 else "wall"
+		_place(east, Vector3(11.6, 0.0, x), PI * 0.5)
+		_place(west, Vector3(-11.6, 0.0, x), -PI * 0.5)
+	_place("wall_corner", Vector3(11.6, 0.0, -11.6), 0.0)
+	_place("wall_corner", Vector3(11.6, 0.0, 11.6), PI * 0.5)
+	_place("wall_corner", Vector3(-11.6, 0.0, 11.6), PI)
+	_place("wall_corner", Vector3(-11.6, 0.0, -11.6), -PI * 0.5)
+
+func _pillars(data: GameData) -> void:
+	var arena := data.arena
+	for i in arena.pillar_points.size():
+		var p: Vector2 = arena.pillar_points[i]
+		# Authored pillar is 1.5 m across and 4 m tall. Scale it to the sim radius.
+		var scale := (arena.pillar_radius * 2.0) / 1.5
+		_place("pillar", Vector3(p.x, 0.0, p.y), float(i) * 0.7, scale)
+
+func _dressing() -> void:
+	_place("barrel_large", Vector3(9.7, 0.0, 8.4), 0.4)
+	_place("barrel_small", Vector3(10.15, 0.0, 7.55), 1.2)
+	_place("barrel_small_stack", Vector3(-9.85, 0.0, -7.9), 0.8)
+	_place("crates_stacked", Vector3(8.9, 0.0, -9.5), 0.3)
+	_place("crates_stacked", Vector3(-8.6, 0.0, 9.4), 2.1)
+	_place("chest", Vector3(-10.05, 0.0, 6.4), -0.4)
+	_place("barrier_column", Vector3(10.35, 0.0, -6.2), PI * 0.5)
+	_place("barrier_column", Vector3(-10.35, 0.0, 6.2), PI * 0.5)
+	_place("banner_red", Vector3(0.0, 0.0, -11.05), 0.0)
+	_place("banner_blue", Vector3(0.0, 0.0, 11.05), PI)
+	_place("banner_shield_red", Vector3(11.05, 0.0, 0.0), PI * 0.5)
+	for corner in [Vector3(9.4, 0.0, 9.4), Vector3(-9.4, 0.0, 9.4), Vector3(9.4, 0.0, -9.4), Vector3(-9.4, 0.0, -9.4)]:
+		_place("torch_mounted", corner + Vector3(0, 1.35, 0), atan2(corner.x, corner.z))
+		var light := OmniLight3D.new()
+		light.position = corner + Vector3(0, 1.7, 0)
+		light.light_color = Color(1.0, 0.62, 0.28)
+		light.light_energy = 0.85
+		light.omni_range = 6.5
+		light.shadow_enabled = false
+		add_child(light)
+
+func _ring() -> void:
+	var mesh := TorusMesh.new()
+	mesh.inner_radius = 6.2
+	mesh.outer_radius = 6.48
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.45, 0.36, 0.2)
+	mat.emission_enabled = true
+	mat.emission = Palette.GOLD * 0.18
+	mat.metallic = 0.6
+	mat.roughness = 0.45
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.material_override = mat
+	node.position = Vector3(0, 0.035, 0)
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
 
 func _pad(at: Vector3, color: Color) -> void:
 	var mesh := CylinderMesh.new()
-	mesh.top_radius = 0.85
-	mesh.bottom_radius = 0.85
-	mesh.height = 0.06
+	mesh.top_radius = 0.72
+	mesh.bottom_radius = 0.78
+	mesh.height = 0.03
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(color.r, color.g, color.b, 0.45)
 	mat.emission_enabled = true
-	mat.emission = color * 0.35
+	mat.emission = color * 0.25
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
 	node.material_override = mat
-	node.position = Vector3(at.x, 0.04, at.z)
+	node.position = Vector3(at.x, 0.03, at.z)
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
 
-func _brazier(at: Vector3) -> void:
-	var stand := CylinderMesh.new()
-	stand.top_radius = 0.18
-	stand.bottom_radius = 0.24
-	stand.height = 0.7
-	_body(stand, Vector3.ONE, at + Vector3(0, 0.35, 0), Palette.WOOD, false)
-	var flame := SphereMesh.new()
-	flame.radius = 0.22
-	flame.height = 0.44
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(1, 0.55, 0.15)
-	mat.emission_enabled = true
-	mat.emission = Color(1, 0.45, 0.1)
-	mat.emission_energy_multiplier = 3.0
-	var node := MeshInstance3D.new()
-	node.mesh = flame
-	node.material_override = mat
-	node.position = at + Vector3(0, 0.85, 0)
-	add_child(node)
-	var light := OmniLight3D.new()
-	light.light_color = Color(1, 0.6, 0.25)
-	light.light_energy = 0.6
-	light.omni_range = 4.5
-	light.position = node.position
-	add_child(light)
+func _collision_shell(data: GameData) -> void:
+	_solid_box(Vector3(28, 0.4, 28), Vector3(0, -0.2, 0))
+	# Tall enough that the over-shoulder camera pulls in instead of entering the stone.
+	for z in [-11.6, 11.6]:
+		_solid_box(Vector3(24.5, 4.2, 1.05), Vector3(0, 2.1, z))
+	for x in [-11.6, 11.6]:
+		_solid_box(Vector3(1.05, 4.2, 24.5), Vector3(x, 2.1, 0))
+	for i in data.arena.pillar_points.size():
+		var p: Vector2 = data.arena.pillar_points[i]
+		var body := StaticBody3D.new()
+		var shape := CollisionShape3D.new()
+		var cyl := CylinderShape3D.new()
+		cyl.radius = data.arena.pillar_radius
+		cyl.height = 3.2
+		shape.shape = cyl
+		shape.position.y = 1.6
+		body.position = Vector3(p.x, 0, p.y)
+		body.add_child(shape)
+		add_child(body)
 
-func _body(mesh: Mesh, size: Vector3, at: Vector3, color: Color, solid: bool) -> void:
-	if mesh is BoxMesh:
-		(mesh as BoxMesh).size = size
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	var visual := MeshInstance3D.new()
-	visual.mesh = mesh
-	visual.material_override = mat
-	visual.position = at
-	add_child(visual)
-	if not solid:
-		return
+func _solid_box(size: Vector3, at: Vector3) -> void:
 	var body := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
-	var box := mesh.create_trimesh_shape()
+	var box := BoxShape3D.new()
+	box.size = size
 	shape.shape = box
 	body.position = at
 	body.add_child(shape)

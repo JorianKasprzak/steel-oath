@@ -122,7 +122,7 @@ func _ab(id: String, name: String, key: String, kind: String, cd: float, stamina
 	return a
 
 func _abilities() -> void:
-	var rush := _ab("aegis_rush", "Aegis Rush", "Q", "strike", 16, 15, 0.10, 0.26, 0.30)
+	var rush := _ab("aegis_rush", "Aegis Rush", "1", "strike", 16, 15, 0.10, 0.26, 0.30)
 	rush.blurb = "Shield-first dash that roots on hit."
 	rush.damage = 96
 	rush.range = 2.3
@@ -132,13 +132,13 @@ func _abilities() -> void:
 	rush.hitstun = 0.35
 	rush.dash_distance = 6.5
 	rush.root_duration = 0.35
-	var bulwark := _ab("bulwark", "Bulwark", "E", "buff", 22, 8, 0.08, 0.05, 0.16)
+	var bulwark := _ab("bulwark", "Bulwark", "2", "buff", 22, 8, 0.08, 0.05, 0.16)
 	bulwark.blurb = "Short stance. Blocks drain less stamina and posture returns faster."
 	bulwark.buff_duration = 3.5
 	bulwark.block_drain_mult = 0.55
 	bulwark.posture_regen_bonus = 20
 	bulwark.telegraph = "none"
-	var ham := _ab("hamstring", "Hamstring", "R", "strike", 18, 12, 0.18, 0.12, 0.38)
+	var ham := _ab("hamstring", "Hamstring", "3", "strike", 18, 12, 0.18, 0.12, 0.38)
 	ham.blurb = "A low cut that slows."
 	ham.damage = 90
 	ham.range = 2.35
@@ -148,7 +148,7 @@ func _abilities() -> void:
 	ham.hitstun = 0.30
 	ham.slow_pct = 0.40
 	ham.slow_duration = 2.4
-	var rain := _ab("rain_of_shafts", "Rain of Shafts", "Q", "volley", 24, 14, 0.20, 0.12, 0.40)
+	var rain := _ab("rain_of_shafts", "Rain of Shafts", "1", "volley", 24, 14, 0.20, 0.12, 0.40)
 	rain.blurb = "Five arcing arrows. Gold: they cannot be blocked."
 	rain.damage = 36
 	rain.unblockable = true
@@ -156,14 +156,14 @@ func _abilities() -> void:
 	rain.projectile_speed = 34
 	rain.projectile_count = 5
 	rain.aoe_radius = 2.8
-	var venom := _ab("venom_barb", "Venom Barb", "E", "shot", 18, 10, 0.16, 0.08, 0.30)
+	var venom := _ab("venom_barb", "Venom Barb", "2", "shot", 18, 10, 0.16, 0.08, 0.30)
 	venom.blurb = "A poison arrow."
 	venom.damage = 55
 	venom.projectile_speed = 50
 	venom.poison_dps = 16
 	venom.poison_duration = 5.0
 	venom.telegraph = "red"
-	var kite := _ab("kite_shot", "Kite Shot", "R", "hop_shot", 14, 12, 0.06, 0.24, 0.22)
+	var kite := _ab("kite_shot", "Kite Shot", "3", "hop_shot", 14, 12, 0.06, 0.24, 0.22)
 	kite.blurb = "Hop back with a brief invulnerable window, then loose."
 	kite.dash_distance = 3.4
 	kite.iframe_time = 0.16

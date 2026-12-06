@@ -173,7 +173,7 @@ Telegraph is red until the bash is fully charged, then gold.
 
 ### Sword abilities
 
-| | Aegis Rush (Q) | Bulwark (E) | Hamstring (R) |
+| | Aegis Rush (1) | Bulwark (2) | Hamstring (3) |
 | --- | --- | --- | --- |
 | cooldown | 16 s | 22 s | 18 s |
 | stamina | 15 | 8 | 12 |
@@ -204,7 +204,7 @@ Position at time `t` from the muzzle is `origin + velocity·t + (0, -½·g·t²,
 
 ### Bow abilities
 
-| | Rain of Shafts (Q) | Venom Barb (E) | Kite Shot (R) |
+| | Rain of Shafts (1) | Venom Barb (2) | Kite Shot (3) |
 | --- | --- | --- | --- |
 | cooldown | 24 s | 18 s | 14 s |
 | stamina | 14 | 10 | 12 |
@@ -219,7 +219,7 @@ The five shafts aim at the ground point under the crosshair, offset by a fixed p
 
 ## Character abilities
 
-Same on both weapons. `data/abilities/closing_step.tres`, `iron_pulse.tres`.
+Same on both weapons. `data/abilities/closing_step.tres`, `iron_pulse.tres`. They are implemented, and `data/settings.tres` currently sets `character_abilities_enabled` to false, so the duel does not offer C or V until that flag is turned back on.
 
 | | Closing Step (C) | Iron Pulse (V) |
 | --- | --- | --- |

@@ -33,6 +33,13 @@ var sfx := {}
 var voices: Array = []
 var voice_i := 0
 var last_message := ""
+var show_numbers := true
+var _prev_action: Array = ["", ""]
+var _prev_serial: Array = [0, 0]
+var _step_acc: Array = [0.0, 0.0]
+var _view_rng := RandomNumberGenerator.new()
+var _fps_sum := 0.0
+var _fps_n := 0
 var _web := false
 var _saw_pointer_lock := false
 var _suppress_pause_toggle_frame := -1
@@ -55,16 +62,20 @@ func _ready() -> void:
 	cam = $CameraRig
 	cam.yaw = Space.yaw_toward(data.arena.spawn_a, data.arena.spawn_b)
 	hud = $HUD
-	hud.build()
+	hud.build(data.character_abilities_enabled())
 	fx = $World/FX
 	fx.setup($CameraRig/Camera3D)
+	fx.numbers_enabled = show_numbers
 	pause_menu = $Pause
-	pause_menu.setup(bindings)
+	pause_menu.setup(bindings, data.character_abilities_enabled())
 	pause_menu.resume_requested.connect(_resume)
 	pause_menu.difficulty_selected.connect(_set_difficulty)
 	pause_menu.rematch_requested.connect(_rematch)
+	pause_menu.numbers_toggled.connect(_set_numbers)
+	pause_menu.set_numbers(show_numbers)
 	_build_menu()
 	_load_sfx()
+	_view_rng.seed = 99
 	if demo_mode and DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_position(Vector2i(0, 0))
 	if demo_mode or DisplayServer.get_name() == "headless":
@@ -75,7 +86,14 @@ func _ready() -> void:
 		menu.visible = true
 	_present(0.0)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if demo_mode and delta > 0.0 and delta < 0.25:
+		_fps_sum += 1.0 / delta
+		_fps_n += 1
+		if _web and demo != null:
+			JavaScriptBridge.eval("window.__so=%s" % snapped(demo.time, 0.01), true)
+		if _web and _fps_n % 30 == 0 and _fps_n > 0:
+			JavaScriptBridge.eval("document.title='Steel Oath fps %d'" % int(_fps_sum / _fps_n), true)
 	if not _web or sim == null:
 		return
 	var locked := Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED
@@ -91,6 +109,7 @@ func _process(_delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if paused:
 		return
+	cam.decay_trauma(delta)
 	if sim.phase == "menu":
 		_present(delta)
 		return
@@ -106,6 +125,7 @@ func _physics_process(delta: float) -> void:
 	if quit_after_demo and demo != null and demo.time > 11.5 and shot_marks.is_empty() == false:
 		pass
 	if quit_after_demo and demo != null and demo.time > 12.0 and not capture_busy:
+		_report_fps()
 		get_tree().quit()
 
 func _input(event: InputEvent) -> void:
@@ -155,9 +175,9 @@ func _queue_edges(event: InputEvent) -> void:
 		queued.append({"type": "ability", "slot": 1})
 	elif event.is_action_pressed("ability_3"):
 		queued.append({"type": "ability", "slot": 2})
-	elif event.is_action_pressed("char_ability_1"):
+	elif data.character_abilities_enabled() and event.is_action_pressed("char_ability_1"):
 		queued.append({"type": "ability", "slot": 3})
-	elif event.is_action_pressed("char_ability_2"):
+	elif data.character_abilities_enabled() and event.is_action_pressed("char_ability_2"):
 		queued.append({"type": "ability", "slot": 4})
 	elif event.is_action_pressed("weapon_1"):
 		queued.append({"type": "swap", "index": 0})
@@ -201,9 +221,12 @@ func _consume_events() -> void:
 				var text := "%d" % amount
 				if head:
 					text = "HEAD %d" % amount
-				fx.spawn_number(text, event.get("pos", Vector3.ZERO), Palette.GOLD if head or heavy else Palette.INK)
+				var hit_pos: Vector3 = event.get("pos", Vector3.ZERO)
+				fx.spawn_number(text, hit_pos, Palette.GOLD if head or heavy else Palette.INK)
+				fx.impact(hit_pos, "head" if head else ("heavy" if heavy else "hit"))
 				_flash(int(event.get("target", 0)))
-				_play("hit")
+				_play("hit_heavy" if heavy or head else "hit", -2.0 if heavy or head else -4.0)
+				cam.add_trauma(0.62 if head else (0.5 if heavy else 0.26))
 				if head:
 					stop = max(stop, data.tuning.hitstop_headshot)
 				elif heavy:
@@ -212,24 +235,42 @@ func _consume_events() -> void:
 					stop = max(stop, data.tuning.hitstop_hit)
 			"deflect":
 				fx.spawn_number("DEFLECT", event.get("pos", Vector3.ZERO), Palette.GOLD)
-				_play("deflect")
+				fx.impact(event.get("pos", Vector3.ZERO), "deflect")
+				_avatar(int(event.get("target", 0))).react("deflect")
+				hud.flash(Palette.GOLD)
+				_play("deflect", -1.0)
+				cam.add_trauma(0.48)
 				stop = max(stop, data.tuning.hitstop_deflect)
 			"block":
 				var chip := float(event.get("chip", 0.0))
 				fx.spawn_number("BLOCK" if chip < 1.0 else "CHIP %d" % int(round(chip)), event.get("pos", Vector3.ZERO), Palette.MUTED)
-				_play("block")
+				fx.impact(event.get("pos", Vector3.ZERO), "block")
+				_avatar(int(event.get("target", 0))).react("block")
+				_play("block", -3.0)
+				cam.add_trauma(0.16)
 			"guard_break":
 				fx.spawn_number("BREAK", event.get("pos", Vector3.ZERO), Palette.RED)
-				_play("hurt")
+				fx.impact(event.get("pos", Vector3.ZERO), "break")
+				hud.flash(Palette.RED)
+				_play("hurt", -2.0)
+				cam.add_trauma(0.7)
 				stop = max(stop, data.tuning.hitstop_heavy)
 			"counter":
 				fx.spawn_number("PULSE", event.get("pos", Vector3.ZERO), Palette.GOLD)
-				_play("deflect")
+				fx.impact(event.get("pos", Vector3.ZERO), "deflect")
+				hud.flash(Palette.GOLD)
+				_play("deflect", -1.0)
+				cam.add_trauma(0.4)
 			"posture_break":
 				hud.show_message("POSTURE BREAK", 0.8)
-				_play("hurt")
+				_play("hurt", -2.0)
+				cam.add_trauma(0.45)
 			"shot":
-				_play("bow")
+				_play("bow", -4.0)
+			"arrow_impact":
+				fx.impact(event.get("pos", Vector3.ZERO), "arrow")
+			"iframe":
+				fx.whoosh(event.get("pos", Vector3.ZERO))
 			"round_end":
 				_announce_round(int(event.get("winner", -1)))
 			"match_end":
@@ -263,6 +304,7 @@ func _present(delta: float) -> void:
 	var player: FighterSim = sim.fighters[0]
 	var ads := player.ads and player.weapon().kind == "bow"
 	cam.follow(player.pos, ads, delta)
+	_presentation_edges(delta)
 	player_view.apply_state(player, delta)
 	rival_view.apply_state(sim.fighters[1], delta)
 	hud.sync(sim, player)
@@ -378,14 +420,45 @@ func _flash(target: int) -> void:
 func _style_lights() -> void:
 	var sun := get_node_or_null("Sun") as DirectionalLight3D
 	if sun:
-		sun.rotation_degrees = Vector3(-48, 36, 0)
-		sun.light_energy = 1.35
+		sun.rotation_degrees = Vector3(-42, 34, 0)
+		sun.light_energy = 1.45
+		sun.light_color = Color(1.0, 0.94, 0.84)
 		sun.shadow_enabled = true
+		sun.shadow_bias = 0.05
+		sun.shadow_normal_bias = 1.0
+		sun.directional_shadow_max_distance = 36.0
+		sun.directional_shadow_fade_start = 26.0
 	var fill := get_node_or_null("Fill") as DirectionalLight3D
 	if fill:
-		fill.rotation_degrees = Vector3(-18, -140, 0)
-		fill.light_energy = 0.4
-		fill.light_color = Color(0.65, 0.75, 1.0)
+		fill.rotation_degrees = Vector3(-22, -148, 0)
+		fill.light_energy = 0.35
+		fill.light_color = Color(0.62, 0.72, 1.0)
+		fill.shadow_enabled = false
+	var world_env := get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if world_env and world_env.environment:
+		var env := world_env.environment
+		var sky_mat := env.sky.sky_material as ProceduralSkyMaterial if env.sky else null
+		if sky_mat:
+			sky_mat.sky_top_color = Color(0.16, 0.3, 0.56)
+			sky_mat.sky_horizon_color = Color(0.96, 0.64, 0.38)
+			sky_mat.sky_curve = 0.12
+			sky_mat.ground_bottom_color = Color(0.08, 0.07, 0.06)
+			sky_mat.ground_horizon_color = Color(0.46, 0.34, 0.24)
+			sky_mat.sun_angle_max = 28.0
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+		env.ambient_light_energy = 0.7
+		env.tonemap_mode = 2
+		env.tonemap_exposure = 1.06
+		env.fog_enabled = true
+		env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+		env.fog_density = 0.0085
+		env.fog_light_color = Color(0.8, 0.7, 0.58)
+		env.fog_aerial_perspective = 0.35
+		env.fog_sky_affect = 0.5
+		env.adjustment_enabled = true
+		env.adjustment_saturation = 1.05
+		env.adjustment_contrast = 1.04
+		env.glow_enabled = false
 
 func _build_menu() -> void:
 	menu = CanvasLayer.new()
@@ -453,25 +526,88 @@ func _on_menu_background_click(event: InputEvent) -> void:
 		_start_match()
 
 func _load_sfx() -> void:
-	for name in ["swing", "hit", "deflect", "block", "bow", "dodge", "hurt", "ui"]:
-		var path := "res://assets/sfx/%s.wav" % name
-		if ResourceLoader.exists(path):
-			sfx[name] = load(path)
-	for _i in 4:
+	var groups := {
+		"swing": ["swing", "swing_b", "swing_c"],
+		"hit": ["hit", "hit_b"],
+		"hit_heavy": ["hit_heavy", "hit_heavy_b"],
+		"block": ["block", "block_b"],
+		"deflect": ["deflect"],
+		"bow": ["bow"],
+		"bow_draw": ["bow_draw"],
+		"dodge": ["dodge", "whoosh"],
+		"hurt": ["hurt", "hurt_heavy"],
+		"ui": ["ui"],
+		"step": ["step_0", "step_1", "step_2"],
+	}
+	for key in groups.keys():
+		var streams: Array = []
+		for file in groups[key]:
+			var path := "res://assets/sfx/%s.ogg" % str(file)
+			if ResourceLoader.exists(path):
+				streams.append(load(path))
+		if not streams.is_empty():
+			sfx[key] = streams
+	for _i in 8:
 		var player := AudioStreamPlayer.new()
-		player.volume_db = -6.0
 		add_child(player)
 		voices.append(player)
 
-func _play(name: String) -> void:
+func _play(name: String, volume: float = -6.0) -> void:
 	if voices.is_empty() or not sfx.has(name):
+		return
+	var streams: Array = sfx[name]
+	if streams.is_empty():
 		return
 	var player: AudioStreamPlayer = voices[voice_i]
 	voice_i = (voice_i + 1) % voices.size()
-	if player.playing:
-		return
-	player.stream = sfx[name]
+	player.stream = streams[_view_rng.randi() % streams.size()]
+	player.volume_db = volume
 	player.play()
+
+func _presentation_edges(delta: float) -> void:
+	for i in 2:
+		var f: FighterSim = sim.fighters[i]
+		if int(f.swing_serial) != int(_prev_serial[i]):
+			_prev_serial[i] = f.swing_serial
+			if f.action in ["light", "heavy"]:
+				_play("swing", -3.0 if f.action == "heavy" else -6.0)
+			elif f.action == "ability":
+				var kind := str(f.swing.get("kind", ""))
+				if kind in ["strike", "dash", "counter"]:
+					_play("swing", -5.0)
+				elif kind in ["shot", "volley", "hop_shot"]:
+					_play("bow_draw", -8.0)
+				if kind in ["dash", "hop_shot"]:
+					_play("dodge", -5.0)
+					fx.whoosh(f.pos)
+		if f.action == "dodge" and str(_prev_action[i]) != "dodge":
+			_play("dodge", -4.0)
+			fx.whoosh(f.pos)
+		if f.action == "draw" and str(_prev_action[i]) != "draw":
+			_play("bow_draw", -8.0)
+		var moving := f.action in ["move", "block", "draw"] and f.pos.distance_to(f.prev_pos) > 0.012
+		if moving:
+			_step_acc[i] = float(_step_acc[i]) + delta
+			var interval := 0.32 if f.sprint and f.action == "move" else 0.46
+			if float(_step_acc[i]) >= interval:
+				_step_acc[i] = 0.0
+				_play("step", -16.0)
+		else:
+			_step_acc[i] = 0.0
+		_prev_action[i] = f.action
+
+func _avatar(id: int) -> FighterAvatar:
+	return player_view if id == 0 else rival_view
+
+func _set_numbers(enabled: bool) -> void:
+	show_numbers = enabled
+	if fx:
+		fx.numbers_enabled = enabled
+
+func _report_fps() -> void:
+	if _fps_n <= 0:
+		return
+	print("FPS_AVG %.1f frames %d" % [_fps_sum / float(_fps_n), _fps_n])
 
 func _read_args() -> void:
 	for arg in OS.get_cmdline_user_args():
@@ -487,3 +623,7 @@ func _read_args() -> void:
 			demo_mode = true
 		elif arg.begins_with("--difficulty="):
 			difficulty = arg.trim_prefix("--difficulty=")
+	if OS.has_feature("web"):
+		var search := str(JavaScriptBridge.eval("window.location.search", true))
+		if "demo" in search:
+			demo_mode = true

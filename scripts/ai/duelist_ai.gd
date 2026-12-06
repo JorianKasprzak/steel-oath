@@ -149,7 +149,7 @@ func _offense(self_f: FighterSim, opp: FighterSim, out: Array) -> void:
 	if dist > 3.4 and dist < 8.0 and _ready(self_f, 0):
 		out.append({"type": "ability", "slot": 0})
 		return
-	if dist > 6.5 and _ready_id(self_f, "closing_step"):
+	if self_f.data.character_abilities_enabled() and dist > 6.5 and _ready_id(self_f, "closing_step"):
 		out.append({"type": "ability", "slot": 3})
 		return
 	if dist <= 2.9 and self_f.action in ["idle", "move", "block"]:
@@ -159,7 +159,7 @@ func _offense(self_f: FighterSim, opp: FighterSim, out: Array) -> void:
 		if rng.randf() < 0.28 and _ready(self_f, 2):
 			out.append({"type": "ability", "slot": 2})
 			return
-		if rng.randf() < 0.12 and _ready_id(self_f, "iron_pulse"):
+		if self_f.data.character_abilities_enabled() and rng.randf() < 0.12 and _ready_id(self_f, "iron_pulse"):
 			out.append({"type": "ability", "slot": 4})
 			return
 		holding_block = false

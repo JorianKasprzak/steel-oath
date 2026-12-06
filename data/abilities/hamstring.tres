@@ -22,4 +22,4 @@ hitstun = 0.3
 telegraph = "red"
 slow_pct = 0.4
 slow_duration = 2.4
-key_label = "R"
+key_label = "3"

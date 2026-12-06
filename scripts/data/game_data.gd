@@ -2,6 +2,7 @@ class_name GameData
 extends RefCounted
 
 var tuning: Tuning
+var settings: GameSettings
 var cancel: CancelTable
 var arena: ArenaData
 var kit: CharacterKit
@@ -13,6 +14,7 @@ var ai_profiles: Dictionary = {}
 static func load_default() -> GameData:
 	var data := GameData.new()
 	data.tuning = load("res://data/tuning.tres") as Tuning
+	data.settings = load("res://data/settings.tres") as GameSettings
 	data.cancel = load("res://data/cancel_table.tres") as CancelTable
 	data.arena = load("res://data/arena.tres") as ArenaData
 	data.kit = load("res://data/kit.tres") as CharacterKit
@@ -54,10 +56,15 @@ func ability(id: String) -> AbilityData:
 func profile(id: String) -> AIProfile:
 	return ai_profiles[id]
 
+func character_abilities_enabled() -> bool:
+	return settings != null and settings.character_abilities_enabled
+
 func validate() -> PackedStringArray:
 	var errors := PackedStringArray()
 	if tuning == null:
 		errors.append("tuning missing")
+	if settings == null:
+		errors.append("settings missing")
 	if kit == null:
 		errors.append("kit missing")
 		return errors

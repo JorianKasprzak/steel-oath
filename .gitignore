@@ -8,3 +8,7 @@ build/
 agent-tools/
 docs/screenshots/frames/
 *.uid.bak
+
+# Godot writes embedded glTF images beside the glb on import.
+assets/models/**/*.png
+assets/models/**/*.png.import

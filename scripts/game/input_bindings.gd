@@ -18,10 +18,19 @@ const ACTIONS := [
 	["char_ability_2", "Character Ability 2"],
 	["weapon_1", "Weapon 1"],
 	["weapon_2", "Weapon 2"],
-	["weapon_next", "Next Weapon"],
+	["weapon_next", "Swap Weapon"],
 	["weapon_prev", "Previous Weapon"],
 	["pause", "Pause"],
 ]
+
+static func menu_rows(character_abilities: bool) -> Array:
+	var out: Array = []
+	for row in ACTIONS:
+		var id := str(row[0])
+		if not character_abilities and id.begins_with("char_ability"):
+			continue
+		out.append(row)
+	return out
 
 var defaults: Dictionary = {}
 
