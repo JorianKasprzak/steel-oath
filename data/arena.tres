@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="ArenaData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/arena_data.gd" id="1_nokjj"]
+
+[resource]
+script = ExtResource("1_nokjj")
+yaw_a = -1.5707963267948966
+yaw_b = 1.5707963267948966
+pillar_points = PackedVector2Array(4.2, 3.6, -4.2, 3.6, 4.2, -3.6, -4.2, -3.6)

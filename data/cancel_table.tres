@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CancelTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/cancel_table.gd" id="1_l4ldj"]
+
+[resource]
+script = ExtResource("1_l4ldj")
+from_action = PackedStringArray("light", "light", "light", "light", "light", "heavy", "heavy", "ability", "ability", "ability", "ability", "shot", "shot", "shot", "shot", "draw", "draw", "draw", "draw", "tap", "tap", "tap", "tap")
+from_phase = PackedStringArray("recovery", "recovery", "recovery", "recovery", "recovery", "recovery", "recovery", "recovery", "recovery", "recovery", "recovery", "recovery", "recovery", "recovery", "recovery", "charge", "charge", "charge", "charge", "windup", "windup", "windup", "windup")
+into_action = PackedStringArray("dodge", "ability", "char_ability", "swap", "light", "dodge", "swap", "dodge", "ability", "char_ability", "swap", "dodge", "ability", "char_ability", "swap", "dodge", "swap", "ability", "char_ability", "dodge", "swap", "ability", "char_ability")
+min_phase_time = PackedFloat32Array(0.04, 0.06, 0.06, 0, 0.08, 0.22, 0.1, 0.05, 0.08, 0.05, 0.04, 0.05, 0.08, 0.08, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+max_phase_time = PackedFloat32Array(99, 99, 99, 99, 0.3, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99)

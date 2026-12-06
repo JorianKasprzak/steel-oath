@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ability_data.gd" id="1_250vg"]
+
+[resource]
+script = ExtResource("1_250vg")
+id = "venom_barb"
+display_name = "Venom Barb"
+blurb = "A poison arrow."
+cooldown = 18.0
+stamina_cost = 10.0
+startup = 0.16
+active = 0.08
+recovery = 0.3
+kind = "shot"
+damage = 55.0
+telegraph = "red"
+poison_dps = 16.0
+poison_duration = 5.0
+projectile_speed = 50.0
+key_label = "E"

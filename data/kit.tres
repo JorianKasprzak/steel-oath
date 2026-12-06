@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="CharacterKit" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_kit.gd" id="1_bjf1e"]
+
+[resource]
+script = ExtResource("1_bjf1e")
+weapon_ids = PackedStringArray("sword_shield", "field_bow")
+character_ability_ids = PackedStringArray("closing_step", "iron_pulse")

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ability_data.gd" id="1_n8pi5"]
+
+[resource]
+script = ExtResource("1_n8pi5")
+id = "hamstring"
+display_name = "Hamstring"
+blurb = "A low cut that slows."
+cooldown = 18.0
+stamina_cost = 12.0
+startup = 0.18
+active = 0.12
+recovery = 0.38
+kind = "strike"
+damage = 90.0
+range = 2.35
+arc_deg = 70.0
+block_drain = 16.0
+posture_damage = 12.0
+hitstun = 0.3
+telegraph = "red"
+slow_pct = 0.4
+slow_duration = 2.4
+key_label = "R"

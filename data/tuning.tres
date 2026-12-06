@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="Tuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tuning.gd" id="1_r17dr"]
+
+[resource]
+script = ExtResource("1_r17dr")
+max_health = 1000.0
+max_stamina = 100.0
+max_posture = 100.0
+stamina_regen = 28.0
+stamina_regen_delay = 0.75
+posture_regen = 18.0
+posture_regen_delay = 1.6
+posture_break_reset = 30.0
+posture_break_knockdown = 1.1
+dodge_cost = 45.0
+dodge_duration = 0.52
+dodge_iframes = 0.28
+dodge_distance = 4.6
+deflect_window = 0.16
+deflect_stamina_cost = 8.0
+deflect_posture_damage = 40.0
+deflect_stagger = 0.7
+guard_break_stagger = 1.05
+block_move_mult = 0.45
+chip_light = 0.0
+chip_heavy = 0.15
+swap_cooldown = 1.0
+swap_lock = 0.22
+breakaway_cost = 45.0
+breakaway_lockout = 6.0
+breakaway_immunity = 1.0
+cc_dr_multipliers = PackedFloat32Array(1, 0.5, 0.25)
+cc_immunity_duration = 4.0
+cc_dr_reset = 10.0
+walk_speed = 5.4
+sprint_speed = 7.6
+sprint_stamina_per_sec = 10.0
+tap_window = 0.15
+heavy_hyper_armor_at = 0.15
+ads_move_mult = 0.5
+bow_stamina = 6.0
+head_height = 1.58
+head_radius = 0.22
+body_bottom = 0.35
+body_height = 1.15
+body_radius = 0.38
+muzzle_height = 1.45
+gravity = 9.8
+round_time = 90.0
+rounds_to_win = 2
+countdown = 3.0
+round_end_pause = 2.4
+hitstop_hit = 0.045
+hitstop_heavy = 0.075
+hitstop_deflect = 0.065
+hitstop_headshot = 0.08

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ability_data.gd" id="1_xaye1"]
+
+[resource]
+script = ExtResource("1_xaye1")
+id = "rain_of_shafts"
+display_name = "Rain of Shafts"
+blurb = "Five arcing arrows. Gold: they cannot be blocked."
+cooldown = 24.0
+stamina_cost = 14.0
+startup = 0.2
+active = 0.12
+recovery = 0.4
+kind = "volley"
+damage = 36.0
+unblockable = true
+telegraph = "gold"
+projectile_speed = 34.0
+projectile_count = 5
+aoe_radius = 2.8
+key_label = "Q"

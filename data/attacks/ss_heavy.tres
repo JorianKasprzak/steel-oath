@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/attack_data.gd" id="1_ol08u"]
+
+[resource]
+script = ExtResource("1_ol08u")
+id = "ss_heavy"
+display_name = "Shield Bash"
+startup = 0.1
+active = 0.14
+recovery = 0.48
+damage = 130.0
+damage_min = 130.0
+damage_full = 210.0
+charge_full = 0.7
+range = 2.05
+arc_deg = 70.0
+stamina_cost = 18.0
+block_drain = 34.0
+posture_damage = 28.0
+hitstun = 0.55
+unblockable_at_full = true
+lunge = 0.45
+heavy = true

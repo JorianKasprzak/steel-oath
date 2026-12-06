@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ability_data.gd" id="1_5g0fp"]
+
+[resource]
+script = ExtResource("1_5g0fp")
+id = "iron_pulse"
+display_name = "Iron Pulse"
+blurb = "Catch a hit to stagger the attacker and sharpen your next strikes."
+cooldown = 26.0
+stamina_cost = 10.0
+startup = 0.06
+active = 0.38
+recovery = 0.4
+kind = "counter"
+telegraph = "gold"
+buff_duration = 3.5
+damage_buff = 0.15
+counter_stun = 0.85
+key_label = "V"

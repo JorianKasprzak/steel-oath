@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/attack_data.gd" id="1_ts4cv"]
+
+[resource]
+script = ExtResource("1_ts4cv")
+id = "ss_light_1"
+display_name = "Cut"
+startup = 0.16
+active = 0.1
+recovery = 0.34
+damage = 72.0
+range = 2.15
+arc_deg = 90.0
+stamina_cost = 8.0
+block_drain = 14.0
+posture_damage = 10.0
+hitstun = 0.28
+lunge = 0.55

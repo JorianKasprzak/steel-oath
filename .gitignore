@@ -1,0 +1,10 @@
+.godot/
+*.translation
+export.cfg
+export_credentials.cfg
+build/
+.import/
+*.tmp
+agent-tools/
+docs/screenshots/frames/
+*.uid.bak

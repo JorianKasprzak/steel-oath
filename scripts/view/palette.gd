@@ -1,0 +1,20 @@
+class_name Palette
+extends RefCounted
+
+const INK := Color(0.93, 0.9, 0.84)
+const MUTED := Color(0.72, 0.68, 0.62)
+const PANEL := Color(0.07, 0.06, 0.09, 0.78)
+const PANEL_EDGE := Color(0.86, 0.7, 0.38, 0.85)
+const HEALTH := Color(0.36, 0.78, 0.46)
+const HEALTH_ENEMY := Color(0.84, 0.28, 0.24)
+const STAMINA := Color(0.93, 0.76, 0.28)
+const POSTURE := Color(0.62, 0.48, 0.92)
+const COOLDOWN := Color(0.02, 0.02, 0.03, 0.72)
+const GOLD := Color(0.95, 0.74, 0.32)
+const RED := Color(0.9, 0.16, 0.12)
+const PLAYER := Color(0.28, 0.48, 0.78)
+const ENEMY := Color(0.72, 0.24, 0.22)
+const FLOOR := Color(0.34, 0.31, 0.28)
+const WALL := Color(0.22, 0.2, 0.24)
+const STONE := Color(0.46, 0.43, 0.4)
+const WOOD := Color(0.4, 0.26, 0.16)

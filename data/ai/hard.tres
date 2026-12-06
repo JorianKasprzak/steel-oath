@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AIProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ai_profile.gd" id="1_vmgix"]
+
+[resource]
+script = ExtResource("1_vmgix")
+id = "hard"
+display_name = "Hard"
+reaction_time = 0.16
+deflect_chance = 0.48
+dodge_chance = 0.8
+block_chance = 0.88
+aggression = 0.8
+aim_head_chance = 0.4
+preferred_bow_range = 10.5
+think_interval = 0.18

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/attack_data.gd" id="1_opcqj"]
+
+[resource]
+script = ExtResource("1_opcqj")
+id = "ss_light_3"
+display_name = "Hew"
+startup = 0.2
+active = 0.12
+recovery = 0.46
+damage = 112.0
+range = 2.45
+arc_deg = 100.0
+stamina_cost = 12.0
+block_drain = 20.0
+posture_damage = 16.0
+hitstun = 0.4
+lunge = 0.9

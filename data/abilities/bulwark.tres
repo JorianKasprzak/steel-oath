@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ability_data.gd" id="1_fquo7"]
+
+[resource]
+script = ExtResource("1_fquo7")
+id = "bulwark"
+display_name = "Bulwark"
+blurb = "Short stance. Blocks drain less stamina and posture returns faster."
+cooldown = 22.0
+stamina_cost = 8.0
+startup = 0.08
+active = 0.05
+recovery = 0.16
+kind = "buff"
+telegraph = "none"
+buff_duration = 3.5
+block_drain_mult = 0.55
+posture_regen_bonus = 20.0
+key_label = "E"

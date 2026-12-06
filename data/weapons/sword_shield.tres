@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="1_fuiuq"]
+
+[resource]
+script = ExtResource("1_fuiuq")
+id = "sword_shield"
+display_name = "Sword & Shield"
+role = "Tank"
+kind = "melee"
+can_block = true
+light_ids = PackedStringArray("ss_light_1", "ss_light_2", "ss_light_3")
+heavy_id = "ss_heavy"
+ability_ids = PackedStringArray("aegis_rush", "bulwark", "hamstring")
+max_combo = 3

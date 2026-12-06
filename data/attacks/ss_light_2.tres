@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/attack_data.gd" id="1_64h2m"]
+
+[resource]
+script = ExtResource("1_64h2m")
+id = "ss_light_2"
+display_name = "Cross"
+startup = 0.14
+active = 0.1
+recovery = 0.32
+damage = 78.0
+range = 2.25
+arc_deg = 85.0
+stamina_cost = 8.0
+block_drain = 14.0
+posture_damage = 12.0
+hitstun = 0.3
+lunge = 0.7

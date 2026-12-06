@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ability_data.gd" id="1_jnqq0"]
+
+[resource]
+script = ExtResource("1_jnqq0")
+id = "aegis_rush"
+display_name = "Aegis Rush"
+blurb = "Shield-first dash that roots on hit."
+cooldown = 16.0
+stamina_cost = 15.0
+startup = 0.1
+active = 0.26
+recovery = 0.3
+kind = "strike"
+damage = 96.0
+range = 2.3
+arc_deg = 80.0
+block_drain = 22.0
+posture_damage = 18.0
+hitstun = 0.35
+telegraph = "red"
+dash_distance = 6.5
+root_duration = 0.35
+key_label = "Q"
