@@ -18,6 +18,8 @@ func run_all(data: GameData) -> int:
 		"test_hyper_armor_and_unblockable",
 		"test_spec_lock",
 		"test_ai_smoke",
+		"test_character_ability_gate",
+		"test_default_keybinds",
 	]
 	var failed := 0
 	for name in names:
@@ -328,6 +330,64 @@ func test_ai_smoke(data: GameData) -> void:
 		sim.tick(DT)
 	var started: int = sim.fighters[0].attacks_started + sim.fighters[1].attacks_started
 	check(started > 0, "AI uses the same attack actions, started %s" % started)
+
+func test_character_ability_gate(data: GameData) -> void:
+	var rows := InputBindings.menu_rows(data.character_abilities_enabled())
+	var shown: Array = []
+	for row in rows:
+		shown.append(str(row[0]))
+	check(shown.has("ability_1"), "weapon ability bindings stay")
+	var f := FighterSim.new(0, data)
+	f.reset_for_round(Vector3.ZERO, 0.0, false)
+	f.enqueue({"type": "ability", "slot": 3})
+	f.tick(DT)
+	var ai := DuelistAI.new(data.profile("normal"), 3)
+	var rival := FighterSim.new(1, data)
+	rival.reset_for_round(Vector3(7, 0, 0), 0.0, false)
+	rival.cooldowns["aegis_rush"] = 10.0
+	var player := FighterSim.new(0, data)
+	player.reset_for_round(Vector3.ZERO, 0.0, false)
+	var queued_character := false
+	for cmd in ai.commands(rival, player, DT):
+		if str(cmd.get("type", "")) == "ability" and int(cmd.get("slot", 0)) >= 3:
+			queued_character = true
+	if data.character_abilities_enabled():
+		check(shown.has("char_ability_1") and shown.has("char_ability_2"), "C and V are listed when enabled")
+		check(f.action == "ability" and f.current_ability_id == "closing_step", "closing step runs when enabled")
+		check(f.ability_for_slot(4) != null and f.ability_for_slot(4).id == "iron_pulse", "iron pulse stays mapped")
+		check(queued_character, "AI may use a character ability when enabled")
+	else:
+		check(not shown.has("char_ability_1") and not shown.has("char_ability_2"), "C and V are hidden while disabled")
+		check(f.action != "ability" and f.current_ability_id == "", "closing step does not start while disabled")
+		check(f.attacks_started == 0, "a disabled character ability is not a cast")
+		check(f.ability_for_slot(3) == null and f.ability_for_slot(4) == null, "character slots are unmapped")
+		check(f.ability_for_slot(0) != null, "weapon abilities stay mapped")
+		check(not queued_character, "AI does not queue character abilities while disabled")
+
+func test_default_keybinds(data: GameData) -> void:
+	check(_bound_to("ability_1", KEY_1), "first weapon ability defaults to 1")
+	check(_bound_to("ability_2", KEY_2), "second weapon ability defaults to 2")
+	check(_bound_to("ability_3", KEY_3), "third weapon ability defaults to 3")
+	check(_bound_to("weapon_next", KEY_Q), "Q swaps weapons")
+	check(not _bound_to("ability_1", KEY_Q), "Q is not still an ability")
+	check(not _bound_to("weapon_1", KEY_1) and not _bound_to("weapon_2", KEY_2), "1 and 2 are not also direct weapon select")
+	check(not _any_action_uses(KEY_TAB), "Tab stays unbound for a future combo swap")
+	check(data.ability("aegis_rush").key_label == "1", "sword ability labels are 1 2 3")
+	check(data.ability("bulwark").key_label == "2" and data.ability("hamstring").key_label == "3", "sword 2 and 3")
+	check(data.ability("rain_of_shafts").key_label == "1", "bow ability labels are 1 2 3")
+	check(data.ability("venom_barb").key_label == "2" and data.ability("kite_shot").key_label == "3", "bow 2 and 3")
+
+func _bound_to(action: String, key: Key) -> bool:
+	for event in InputMap.action_get_events(action):
+		if event is InputEventKey and (event as InputEventKey).physical_keycode == key:
+			return true
+	return false
+
+func _any_action_uses(key: Key) -> bool:
+	for action in InputMap.get_actions():
+		if _bound_to(str(action), key):
+			return true
+	return false
 
 func _loose(data: GameData, hold: float) -> float:
 	var f := FighterSim.new(0, data)

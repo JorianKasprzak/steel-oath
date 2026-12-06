@@ -3,14 +3,17 @@ extends CanvasLayer
 signal resume_requested
 signal difficulty_selected(id: String)
 signal rematch_requested
+signal numbers_toggled(enabled: bool)
 
 var bindings: InputBindings
 var listening := ""
 var rows: Array = []
 var root: Control
 var title: Label
+var numbers_button: Button
+var numbers_on := true
 
-func setup(input_bindings: InputBindings) -> void:
+func setup(input_bindings: InputBindings, character_abilities: bool) -> void:
 	bindings = input_bindings
 	layer = 20
 	root = Control.new()
@@ -45,9 +48,12 @@ func setup(input_bindings: InputBindings) -> void:
 		button.size = Vector2(110, 32)
 		button.pressed.connect(_pick_difficulty.bind(picked))
 		x += 120.0
-	_label(panel, "Click a row, then press a key or mouse button. Esc cancels.", 13, Vector2(24, 156))
+	_label(panel, "Click a row, then press a key. Esc cancels.", 13, Vector2(24, 156))
+	numbers_button = _button(panel, "Numbers: On", Vector2(360, 148))
+	numbers_button.size = Vector2(170, 28)
+	numbers_button.pressed.connect(_toggle_numbers)
 	var y := 188.0
-	for action_row in InputBindings.ACTIONS:
+	for action_row in InputBindings.menu_rows(character_abilities):
 		var line := _button(panel, "", Vector2(24, y))
 		line.size = Vector2(510, 22)
 		var action: String = str(action_row[0])
@@ -100,6 +106,16 @@ func _pick_difficulty(id: String) -> void:
 func _listen(action: String) -> void:
 	listening = action
 	refresh()
+
+func set_numbers(enabled: bool) -> void:
+	numbers_on = enabled
+	if numbers_button:
+		numbers_button.text = "Numbers: On" if numbers_on else "Numbers: Off"
+
+func _toggle_numbers() -> void:
+	numbers_on = not numbers_on
+	set_numbers(numbers_on)
+	numbers_toggled.emit(numbers_on)
 
 func _reset() -> void:
 	bindings.reset()

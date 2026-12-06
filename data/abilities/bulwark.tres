@@ -17,4 +17,4 @@ telegraph = "none"
 buff_duration = 3.5
 block_drain_mult = 0.55
 posture_regen_bonus = 20.0
-key_label = "E"
+key_label = "2"

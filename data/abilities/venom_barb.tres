@@ -18,4 +18,4 @@ telegraph = "red"
 poison_dps = 16.0
 poison_duration = 5.0
 projectile_speed = 50.0
-key_label = "E"
+key_label = "2"

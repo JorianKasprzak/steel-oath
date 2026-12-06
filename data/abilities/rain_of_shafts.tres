@@ -19,4 +19,4 @@ telegraph = "gold"
 projectile_speed = 34.0
 projectile_count = 5
 aoe_radius = 2.8
-key_label = "Q"
+key_label = "1"

@@ -74,6 +74,8 @@ func weapon() -> WeaponData:
 
 func ability_for_slot(slot: int) -> AbilityData:
 	if slot >= 3:
+		if not data.character_abilities_enabled():
+			return null
 		var list := data.kit.character_ability_ids
 		var index := slot - 3
 		if index < 0 or index >= list.size():
